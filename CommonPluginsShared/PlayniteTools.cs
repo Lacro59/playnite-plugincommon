@@ -1236,15 +1236,22 @@ namespace CommonPluginsShared
 
         /// <summary>
         /// Creates a ZIP archive of Playnite log files for a given plugin and opens the cache directory.
+        /// Inaccessible logs are skipped (Warn); a global failure shows an error dialog instead of crashing Playnite.
         /// </summary>
         /// <param name="pluginName">The plugin name.</param>
         public static void CreateLogPackage(string pluginName)
         {
             MessageBoxResult response = API.Instance.Dialogs.ShowMessage(ResourceProvider.GetString("LOCCommonCreateLog"), pluginName, MessageBoxButton.YesNo);
-            if (response == MessageBoxResult.Yes)
+            if (response != MessageBoxResult.Yes)
             {
-                string path = Path.Combine(PlaynitePaths.DataCachePath, pluginName + "_" + DateTime.Now.ToString("yyyy-MM-dd") + ".zip");
+                return;
+            }
 
+            string path = Path.Combine(PlaynitePaths.DataCachePath, pluginName + "_" + DateTime.Now.ToString("yyyy-MM-dd") + ".zip");
+
+            try
+            {
+                int archivedCount = 0;
                 FileSystem.DeleteFile(path);
                 using (FileStream zipToOpen = new FileStream(path, FileMode.Create))
                 {
@@ -1252,19 +1259,53 @@ namespace CommonPluginsShared
                     {
                         foreach (string logFile in Directory.GetFiles(PlaynitePaths.ConfigRootPath, "*.log", SearchOption.TopDirectoryOnly))
                         {
-                            if (Path.GetFileName(logFile) == "cef.log" || Path.GetFileName(logFile) == "debug.log")
+                            string fileName = Path.GetFileName(logFile);
+                            if (fileName == "cef.log" || fileName == "debug.log")
                             {
                                 continue;
                             }
-                            else
+
+                            try
                             {
-                                _ = archive.CreateEntryFromFile(logFile, Path.GetFileName(logFile));
+                                // FileShare.ReadWrite: Playnite may keep logs open (e.g. DesktopApp_d3d9.log under software rendering).
+                                using (FileStream fileStream = new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                                {
+                                    ZipArchiveEntry entry = archive.CreateEntry(fileName);
+                                    using (Stream entryStream = entry.Open())
+                                    {
+                                        fileStream.CopyTo(entryStream);
+                                    }
+                                }
+
+                                archivedCount++;
+                            }
+                            catch (Exception ex)
+                            {
+                                Logger.Warn(ex, $"[CreateLogPackage] skipped inaccessible log file={fileName}");
                             }
                         }
                     }
                 }
 
+                Logger.Info($"[CreateLogPackage] archive created path={path} files={archivedCount}");
                 _ = Process.Start(PlaynitePaths.DataCachePath);
+            }
+            catch (Exception ex)
+            {
+                // Do not use Common.LogError here: its notification action re-enters CreateLogPackage.
+                Logger.Error(ex, $"[CreateLogPackage] failed plugin={pluginName} path={path}");
+                try
+                {
+                    FileSystem.DeleteFile(path);
+                }
+                catch (Exception deleteEx)
+                {
+                    Logger.Warn(deleteEx, $"[CreateLogPackage] failed to delete incomplete archive path={path}");
+                }
+
+                API.Instance.Dialogs.ShowErrorMessage(
+                    ResourceProvider.GetString("LOCCommonErrorCreateLogPackage"),
+                    pluginName);
             }
         }
 
