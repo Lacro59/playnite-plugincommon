@@ -319,6 +319,7 @@ Você quer abrir o diretório?</sys:String>
 	<!-- ==================== NOTIFICATIONS & ERRORS ==================== -->
 
 	<sys:String x:Key="LOCCommonCreateLog">Deseja criar um pacote de log?</sys:String>
+	<sys:String x:Key="LOCCommonErrorCreateLogPackage">Failed to create the log package. Check extensions.log for details.</sys:String>
 	<sys:String x:Key="LOCCommonDataErrorRemove">Erro ao remover dados do plugin. Por favor, tente novamente.</sys:String>
 	<sys:String x:Key="LOCCommonDataRemove">Os dados do plugin foram apagados.</sys:String>
 	<sys:String x:Key="LOCCommonPluginNoAuthenticate">{0}: usuário não está autenticado.</sys:String>
