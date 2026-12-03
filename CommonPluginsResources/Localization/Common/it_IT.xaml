@@ -319,6 +319,7 @@ Vuoi aprire la cartella?</sys:String>
 	<!-- ==================== NOTIFICATIONS & ERRORS ==================== -->
 
 	<sys:String x:Key="LOCCommonCreateLog">Vuoi creare un pacchetto di registri?</sys:String>
+	<sys:String x:Key="LOCCommonErrorCreateLogPackage">Failed to create the log package. Check extensions.log for details.</sys:String>
 	<sys:String x:Key="LOCCommonDataErrorRemove">Errore nella rimozione dei dati del plugin. Riprova.</sys:String>
 	<sys:String x:Key="LOCCommonDataRemove">I dati del plugin sono stati rimossi.</sys:String>
 	<sys:String x:Key="LOCCommonPluginNoAuthenticate">{0}: utente non autenticato.</sys:String>
