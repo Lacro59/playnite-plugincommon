@@ -319,6 +319,7 @@ Soll das Verzeichnis geöffnet werden?</sys:String>
 	<!-- ==================== NOTIFICATIONS & ERRORS ==================== -->
 
 	<sys:String x:Key="LOCCommonCreateLog">Wollen Sie ein Protokollpaket erstellen?</sys:String>
+	<sys:String x:Key="LOCCommonErrorCreateLogPackage">Failed to create the log package. Check extensions.log for details.</sys:String>
 	<sys:String x:Key="LOCCommonDataErrorRemove">Fehler beim Entfernen der Plugin Daten. Bitte versuchen Sie es erneut.</sys:String>
 	<sys:String x:Key="LOCCommonDataRemove">Die Plugin Daten wurden entfernt.</sys:String>
 	<sys:String x:Key="LOCCommonPluginNoAuthenticate">{0} Benutzer ist nicht authentifiziert</sys:String>
