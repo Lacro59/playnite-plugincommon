@@ -319,6 +319,7 @@ Czy chcesz otworzyć katalog?</sys:String>
 	<!-- ==================== NOTIFICATIONS & ERRORS ==================== -->
 
 	<sys:String x:Key="LOCCommonCreateLog">Do you want to create a log package?</sys:String>
+	<sys:String x:Key="LOCCommonErrorCreateLogPackage">Failed to create the log package. Check extensions.log for details.</sys:String>
 	<sys:String x:Key="LOCCommonDataErrorRemove">Błąd podczas usuwania danych wtyczki. Proszę spróbować ponownie.</sys:String>
 	<sys:String x:Key="LOCCommonDataRemove">Dane wtyczki zostały usunięte.</sys:String>
 	<sys:String x:Key="LOCCommonPluginNoAuthenticate">{0}: user is not authenticated.</sys:String>

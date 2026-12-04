@@ -319,6 +319,7 @@
 	<!-- ==================== NOTIFICATIONS & ERRORS ==================== -->
 
 	<sys:String x:Key="LOCCommonCreateLog">Вы хотите создать пакет логов?</sys:String>
+	<sys:String x:Key="LOCCommonErrorCreateLogPackage">Failed to create the log package. Check extensions.log for details.</sys:String>
 	<sys:String x:Key="LOCCommonDataErrorRemove">Невозможно удалить данные. Пожалуйста, попробуйте еще раз.</sys:String>
 	<sys:String x:Key="LOCCommonDataRemove">Данные плагина удалены.</sys:String>
 	<sys:String x:Key="LOCCommonPluginNoAuthenticate">{0}: пользователь не аутентифицирован.</sys:String>
