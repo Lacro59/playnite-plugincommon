@@ -319,7 +319,7 @@
 	<!-- ==================== NOTIFICATIONS & ERRORS ==================== -->
 
 	<sys:String x:Key="LOCCommonCreateLog">ログパッケージを作成しますか？</sys:String>
-	<sys:String x:Key="LOCCommonErrorCreateLogPackage">Failed to create the log package. Check extensions.log for details.</sys:String>
+	<sys:String x:Key="LOCCommonErrorCreateLogPackage">ログパッケージの作成に失敗しました。詳細は extensions.log を確認してください。</sys:String>
 	<sys:String x:Key="LOCCommonDataErrorRemove">プラグインデータの削除中にエラーが発生しました。もう一度お試しください。</sys:String>
 	<sys:String x:Key="LOCCommonDataRemove">プラグインデータが削除されました。</sys:String>
 	<sys:String x:Key="LOCCommonPluginNoAuthenticate">{0}：ユーザーが認証されていません。</sys:String>
