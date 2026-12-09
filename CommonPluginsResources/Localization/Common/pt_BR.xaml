@@ -9,6 +9,8 @@
 
     <sys:String x:Key="LOCCommonNavShowByWeeks">Mostrar dados por semana</sys:String>
     <sys:String x:Key="LOCCommonNavShowByWeeksDisable">Desativar dados por semana</sys:String>
+    <sys:String x:Key="LOCCommonNavTruncate">Hide empty dates</sys:String>
+    <sys:String x:Key="LOCCommonNavTruncateDisable">Show continuous date range</sys:String>
 
     <!-- ==================== CHART NAVIGATION BAR ==================== -->
 
