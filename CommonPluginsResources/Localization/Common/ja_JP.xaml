@@ -9,6 +9,8 @@
 
     <sys:String x:Key="LOCCommonNavShowByWeeks">週別にデータを表示</sys:String>
     <sys:String x:Key="LOCCommonNavShowByWeeksDisable">週別データを無効にする</sys:String>
+    <sys:String x:Key="LOCCommonNavTruncate">データのない日付を非表示</sys:String>
+    <sys:String x:Key="LOCCommonNavTruncateDisable">連続した日付範囲を表示</sys:String>
 
     <!-- ==================== CHART NAVIGATION BAR ==================== -->
 
