@@ -195,9 +195,11 @@ namespace CommonPluginsShared.Controls
 		/// </item>
 		/// <item>
 		/// <description>
-		/// Library filter (<see cref="PlayniteTools.ShouldIncludeLibraryGame"/>) collapses non-AlwaysShow
-		/// controls for excluded games (Hidden, source, emulated). <see cref="PluginUserControlExtendBase.AlwaysShow"/>
-		/// bypasses that guard so theme buttons remain usable on Hidden / filtered games (e.g. DuplicateHider).
+		/// Library filter (<see cref="PlayniteTools.ShouldIncludeLibraryGame"/>) collapses controls for
+		/// excluded games (source, emulated, …). Two bypasses keep theme UI usable without changing bulk
+		/// refresh/tag filters: <see cref="PluginUserControlExtendBase.AlwaysShow"/> (any reason — e.g.
+		/// PluginButton) and <c>reason=hidden</c> alone (ProgressBar / ViewItem still honor
+		/// <see cref="RefreshMustDisplayFromData"/> so empty controls collapse).
 		/// </description>
 		/// </item>
 		/// </list>
@@ -236,7 +238,9 @@ namespace CommonPluginsShared.Controls
 					gameSnapshot,
 					pluginDatabase.FilterSettings);
 
-				// AlwaysShow (e.g. PluginButton) must stay available on Hidden / filtered games.
+				// AlwaysShow (e.g. PluginButton): bypass any library-filter reason.
+				// reason=hidden alone: allow data controls (ProgressBar / ViewItem) to load cache;
+				// MustDisplay still collapses when there is nothing to show.
 				if (AlwaysShow)
 				{
 					Common.LogDebug(string.Format(
@@ -245,6 +249,14 @@ namespace CommonPluginsShared.Controls
 						gameSnapshot.Name ?? "?",
 						gameSnapshot.Id,
 						PlayniteTools.GetLibraryFilterExclusionDetail(gameSnapshot, exclusionReason) ?? "unknown"));
+				}
+				else if (exclusionReason == "hidden")
+				{
+					Common.LogDebug(string.Format(
+						"[LibraryFilter] {0}.PluginUserControl: Hidden bypass — continue UpdateDataAsync for '{1}' ({2})",
+						pluginDatabase.PluginName,
+						gameSnapshot.Name ?? "?",
+						gameSnapshot.Id));
 				}
 				else
 				{
