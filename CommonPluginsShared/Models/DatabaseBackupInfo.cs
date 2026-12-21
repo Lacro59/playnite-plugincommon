@@ -21,7 +21,12 @@ namespace CommonPluginsShared.Models
 
 		public string FileSizeDisplay => FormatFileSize(FileSizeBytes);
 
-		private static string FormatFileSize(long bytes)
+		/// <summary>
+		/// Formats a byte count as a short human-readable size (B, KB, MB, GB, TB).
+		/// </summary>
+		/// <param name="bytes">Size in bytes.</param>
+		/// <returns>Display string such as <c>1.5 MB</c>.</returns>
+		public static string FormatFileSize(long bytes)
 		{
 			if (bytes <= 0)
 			{
