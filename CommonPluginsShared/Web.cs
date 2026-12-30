@@ -795,13 +795,26 @@ namespace CommonPluginsShared
 
 
 
+        /// <summary>
+        /// Downloads the rendered page text using an offscreen WebView.
+        /// Leaves <see cref="WebViewSettings.UserAgent"/> unset when <paramref name="userAgent"/> is null or whitespace
+        /// so Playnite uses the default browser User-Agent and skips the async DevTools override race on dispose.
+        /// </summary>
+        /// <param name="url">Target URL to navigate to.</param>
+        /// <param name="cookies">Optional cookies to inject before navigation.</param>
+        /// <param name="userAgent">Optional explicit User-Agent override.</param>
+        /// <returns>Rendered page text.</returns>
         public static async Task<string> DownloadPageText(string url, List<HttpCookie> cookies = null, string userAgent = "")
         {
             WebViewSettings webViewSettings = new WebViewSettings
             {
-                JavaScriptEnabled = true,
-                UserAgent = userAgent.IsNullOrEmpty() ? Web.UserAgent : userAgent
+                JavaScriptEnabled = true
             };
+
+            if (!string.IsNullOrWhiteSpace(userAgent))
+            {
+                webViewSettings.UserAgent = userAgent;
+            }
 
             using (IWebView webView = API.Instance.WebViews.CreateOffscreenView(webViewSettings))
             {
