@@ -1167,7 +1167,7 @@ namespace CommonPluginsShared.Controls
             GridViewColumnHeader proxyFallback = null;
             foreach (GridViewColumn column in gridView.Columns)
             {
-                if (!GetColumnSortKey(column).IsEqual(sortKey))
+                if (!ColumnMatchesSortOrBindingPath(column, sortKey))
                 {
                     continue;
                 }
@@ -1226,7 +1226,7 @@ namespace CommonPluginsShared.Controls
             GridViewColumnHeader proxyFallback = null;
             foreach (GridViewColumn column in gridView.Columns)
             {
-                if (!GetColumnSortKey(column).IsEqual(dataName))
+                if (!ColumnMatchesSortOrBindingPath(column, dataName))
                 {
                     continue;
                 }
@@ -1289,7 +1289,28 @@ namespace CommonPluginsShared.Controls
                 return attachedSortMemberPath;
             }
 
-            if (gridViewColumn.DisplayMemberBinding is Binding binding && binding.Path != null)
+            return GetColumnBindingPath(gridViewColumn);
+        }
+
+        /// <summary>
+        /// True when the persisted or clicked key matches the current sort key or the display binding path.
+        /// </summary>
+        private static bool ColumnMatchesSortOrBindingPath(GridViewColumn column, string key)
+        {
+            if (column == null || key.IsNullOrEmpty())
+            {
+                return false;
+            }
+
+            return GetColumnSortKey(column).IsEqual(key) || GetColumnBindingPath(column).IsEqual(key);
+        }
+
+        /// <summary>
+        /// Gets the DisplayMemberBinding path of a column, or empty when unbound.
+        /// </summary>
+        private static string GetColumnBindingPath(GridViewColumn column)
+        {
+            if (column?.DisplayMemberBinding is Binding binding && binding.Path != null)
             {
                 return binding.Path.Path ?? string.Empty;
             }
@@ -2097,13 +2118,21 @@ namespace CommonPluginsShared.Controls
                 return false;
             }
 
-            column = _initialColumns.FirstOrDefault(c => GetColumnKey(c).IsEqual(persistedKey));
+            column = FindPreferredInitialColumn(c => GetColumnKey(c).IsEqual(persistedKey));
             if (column != null)
             {
                 return true;
             }
 
-            column = _initialColumns.FirstOrDefault(c => GetColumnDisplayName(c).IsEqual(persistedKey));
+            // After SortMemberPath is added, GetColumnKey changes while older JSON still stores DisplayMemberBinding.
+            column = FindPreferredInitialColumn(c => GetColumnBindingPath(c).IsEqual(persistedKey));
+            if (column != null)
+            {
+                matchedByLegacyDisplayName = !GetColumnKey(column).IsEqual(persistedKey);
+                return true;
+            }
+
+            column = FindPreferredInitialColumn(c => GetColumnDisplayName(c).IsEqual(persistedKey));
             if (column == null)
             {
                 return false;
@@ -2112,6 +2141,33 @@ namespace CommonPluginsShared.Controls
             // Display-name hit while GetColumnKey is a different stable identity → legacy JSON.
             matchedByLegacyDisplayName = !GetColumnKey(column).IsEqual(persistedKey);
             return true;
+        }
+
+        /// <summary>
+        /// Finds an initial column matching the predicate, preferring a visible column over a ForceHidden proxy that shares the same sort key.
+        /// </summary>
+        private GridViewColumn FindPreferredInitialColumn(Func<GridViewColumn, bool> predicate)
+        {
+            GridViewColumn hiddenMatch = null;
+            foreach (GridViewColumn candidate in _initialColumns)
+            {
+                if (!predicate(candidate))
+                {
+                    continue;
+                }
+
+                if (!ListViewColumnOptions.GetForceHidden(candidate))
+                {
+                    return candidate;
+                }
+
+                if (hiddenMatch == null)
+                {
+                    hiddenMatch = candidate;
+                }
+            }
+
+            return hiddenMatch;
         }
 
         /// <summary>
