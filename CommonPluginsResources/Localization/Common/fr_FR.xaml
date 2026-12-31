@@ -9,6 +9,8 @@
 
     <sys:String x:Key="LOCCommonNavShowByWeeks">Afficher les données par semaine</sys:String>
     <sys:String x:Key="LOCCommonNavShowByWeeksDisable">Désactiver les données par semaine</sys:String>
+    <sys:String x:Key="LOCCommonNavTruncate">Hide empty dates</sys:String>
+    <sys:String x:Key="LOCCommonNavTruncateDisable">Show continuous date range</sys:String>
 
     <!-- ==================== CHART NAVIGATION BAR ==================== -->
 
@@ -319,6 +321,7 @@ Voulez-vous ouvrir le répertoire ?</sys:String>
 	<!-- ==================== NOTIFICATIONS & ERRORS ==================== -->
 
 	<sys:String x:Key="LOCCommonCreateLog">Voulez-vous créer un paquet de log ?</sys:String>
+	<sys:String x:Key="LOCCommonErrorCreateLogPackage">Failed to create the log package. Check extensions.log for details.</sys:String>
 	<sys:String x:Key="LOCCommonDataErrorRemove">Erreur lors de la suppression des données du plugin. Veuillez réessayer.</sys:String>
 	<sys:String x:Key="LOCCommonDataRemove">Les données du plugin ont été supprimées.</sys:String>
 	<sys:String x:Key="LOCCommonPluginNoAuthenticate">{0} : l'utilisateur n'est pas authentifié.</sys:String>

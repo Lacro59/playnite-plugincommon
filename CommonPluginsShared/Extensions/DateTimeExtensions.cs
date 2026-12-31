@@ -1,11 +1,35 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace CommonPluginsShared.Extensions
 {
+    /// <summary>
+    /// Date and time helpers used as extension methods.
+    /// </summary>
     public static class DateTimeExtensions
     {
+        /// <summary>
+        /// Converts a date to UTC without shifting unspecified JSON values.
+        /// Utc values are unchanged; Local values use <see cref="DateTime.ToUniversalTime"/>; Unspecified values are marked as Utc.
+        /// </summary>
+        /// <param name="dt">The date to normalize.</param>
+        /// <returns>The same instant with <see cref="DateTimeKind.Utc"/>.</returns>
+        public static DateTime ToUtc(this DateTime dt)
+        {
+            if (dt.Kind == DateTimeKind.Utc)
+            {
+                return dt;
+            }
+
+            if (dt.Kind == DateTimeKind.Local)
+            {
+                return dt.ToUniversalTime();
+            }
+
+            return DateTime.SpecifyKind(dt, DateTimeKind.Utc);
+        }
+
         /// <summary>
         /// Returns the start of the week for the given date.
         /// </summary>

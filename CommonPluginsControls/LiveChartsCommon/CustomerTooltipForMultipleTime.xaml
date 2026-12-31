@@ -1,12 +1,12 @@
 <UserControl x:Class="CommonPluginsControls.LiveChartsCommon.CustomerToolTipForMultipleTime"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:wpf="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
              xmlns:livechartscommon="clr-namespace:CommonPluginsControls.LiveChartsCommon"
              xmlns:converters="clr-namespace:CommonPluginsShared.Converters"
-             mc:Ignorable="d" d:DesignHeight="300" d:DesignWidth="300" 
+             mc:Ignorable="d" d:DesignHeight="300" d:DesignWidth="300"
              d:DataContext="{d:DesignInstance Type=livechartscommon:CustomerToolTipForMultipleTime}">
 
     <UserControl.Resources>
@@ -57,55 +57,73 @@
                                             <ColumnDefinition Width="*" SharedSizeGroup="Time" />
                                         </Grid.ColumnDefinitions>
 
-                                        <Path Width="14" Height="14" 
-                                              StrokeThickness="{Binding Series.StrokeThickness}" 
-                                              Stroke="{Binding Series.Stroke}" Fill="{Binding Series.Fill}" 
+                                        <Path Width="14" Height="14"
+                                              StrokeThickness="{Binding Series.StrokeThickness}"
+                                              Stroke="{Binding Series.Stroke}" Fill="{Binding Series.Fill}"
                                               Stretch="Fill" Data="{Binding Series.PointGeometry}" />
 
-                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Image Height="28" Margin="0,0,8,0" VerticalAlignment="Center"
-                                                   Source="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.Icon), Converter={StaticResource ObjectToImageSourceConverter}}">
-                                                <Image.Style>
-                                                    <Style TargetType="Image">
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ItemsControl}, Path=DataContext.ShowIcon}" Value="False">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.Icon), Converter={StaticResource ObjectToImageSourceConverter}}" Value="{x:Null}">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Image.Style>
-                                            </Image>
-                                            <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" FontSize="24"
-                                                       FontFamily="{DynamicResource CommonFont}"
-                                                       Text="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.IconText)}">
+                                        <StackPanel Grid.Column="2" Orientation="Vertical" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Image Height="28" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                       Source="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.Icon), Converter={StaticResource ObjectToImageSourceConverter}}">
+                                                    <Image.Style>
+                                                        <Style TargetType="Image">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ItemsControl}, Path=DataContext.ShowIcon}" Value="False">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.Icon), Converter={StaticResource ObjectToImageSourceConverter}}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Image.Style>
+                                                </Image>
+                                                <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" FontSize="24"
+                                                           FontFamily="{DynamicResource CommonFont}"
+                                                           Text="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.IconText)}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ItemsControl}, Path=DataContext.ShowIcon}" Value="False">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.IconText)}" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.IconText)}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock VerticalAlignment="Center" FontSize="16"
+                                                           Style="{DynamicResource BaseTextBlockStyle}"
+                                                           Text="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.Name)}" />
+                                            </StackPanel>
+                                            <TextBlock Margin="0,2,0,0" FontSize="12" Opacity="0.8"
+                                                       Text="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.SessionTime)}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
                                                         <Setter Property="Visibility" Value="Visible" />
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ItemsControl}, Path=DataContext.ShowIcon}" Value="False">
+                                                            <DataTrigger Binding="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.SessionTime)}" Value="">
                                                                 <Setter Property="Visibility" Value="Collapsed" />
                                                             </DataTrigger>
-                                                            <DataTrigger Binding="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.IconText)}" Value="">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.IconText)}" Value="{x:Null}">
+                                                            <DataTrigger Binding="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.SessionTime)}" Value="{x:Null}">
                                                                 <Setter Property="Visibility" Value="Collapsed" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <TextBlock VerticalAlignment="Center" FontSize="16"
-                                                       Style="{DynamicResource BaseTextBlockStyle}"
-                                                       Text="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.Name)}" />
                                         </StackPanel>
 
                                         <TextBlock Grid.Column="4" FontSize="16" HorizontalAlignment="Right"
-                                                   Text="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.Values), Mode=OneWay, Converter={StaticResource PlayTimeToStringConverterWithZero}}" 
+                                                   Text="{Binding ChartPoint.Instance.(livechartscommon:CustomerForTime.Values), Mode=OneWay, Converter={StaticResource PlayTimeToStringConverterWithZero}}"
                                                    VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}" />
                                     </Grid>
                                 </DataTemplate>
@@ -117,4 +135,3 @@
         </ControlTemplate>
     </UserControl.Template>
 </UserControl>
-    

@@ -56,17 +56,21 @@ namespace CommonPluginsShared
                 return;
             }
 
-            string fileKey = $"{logAs}_{Path.GetFileName(filePath)}";
+            string normalizedPath = Path.GetFullPath(filePath);
+            string fileKey = $"{logAs}_{normalizedPath.ToLowerInvariant()}";
             DateTime lastKnownDate = ResourceProvider.GetResource(fileKey) as DateTime? ?? default;
-            DateTime fileModifiedDate = File.GetLastWriteTime(filePath);
+            DateTime fileModifiedDate = File.GetLastWriteTime(normalizedPath);
 
             if (fileModifiedDate <= lastKnownDate)
+            {
+                Common.LogDebug($"[Localization][skip] scope={logAs} path=\"{normalizedPath}\" modified={fileModifiedDate:yyyy-MM-dd HH:mm:ss} cached={lastKnownDate:yyyy-MM-dd HH:mm:ss}");
                 return;
+            }
 
             try
             {
-                var res = Xaml.FromFile<ResourceDictionary>(filePath);
-                res.Source = new Uri(filePath, UriKind.Absolute);
+                var res = Xaml.FromFile<ResourceDictionary>(normalizedPath);
+                res.Source = new Uri(normalizedPath, UriKind.Absolute);
 
                 // Remove empty string entries
                 foreach (var key in res.Keys.Cast<object>().ToList())
@@ -78,7 +82,7 @@ namespace CommonPluginsShared
                 }
 
                 // Replace existing dictionary if same source
-                var existing = dictionaries.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Equals(filePath, StringComparison.OrdinalIgnoreCase));
+                var existing = dictionaries.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Equals(normalizedPath, StringComparison.OrdinalIgnoreCase));
                 if (existing != null)
                 {
                     dictionaries.Remove(existing);
@@ -88,10 +92,12 @@ namespace CommonPluginsShared
 
                 Application.Current.Resources.Remove(fileKey);
                 Application.Current.Resources.Add(fileKey, fileModifiedDate);
+
+                Common.LogDebug($"[Localization][load] scope={logAs} path=\"{normalizedPath}\" keys={res.Count} modified={fileModifiedDate:yyyy-MM-dd HH:mm:ss}");
             }
             catch (Exception ex)
             {
-                Common.LogError(ex, false, $"Failed to load {logAs} localization file: {filePath}");
+                Common.LogError(ex, false, $"Failed to load {logAs} localization file: {normalizedPath}");
             }
         }
     }

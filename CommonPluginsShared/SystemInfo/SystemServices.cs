@@ -83,6 +83,7 @@ namespace CommonPluginsShared.SystemInfo
 		private static readonly ILogger Logger = LogManager.GetLogger();
 
 		private readonly SystemConfiguration _systemConfiguration;
+		private readonly string _configurationsPath;
 		private int _currentConfigurationIndex = -1;
 		private List<SystemConfiguration> _allConfigurations = new List<SystemConfiguration>();
 
@@ -97,13 +98,30 @@ namespace CommonPluginsShared.SystemInfo
 		/// </param>
 		public SystemConfigurationManager(string configurationsPath, bool includeDiskInfo = true)
 		{
+			_configurationsPath = configurationsPath;
 			_systemConfiguration = DetectSystemConfiguration(includeDiskInfo);
+			ReloadFromDisk();
+		}
 
-			if (File.Exists(configurationsPath))
+		#region Public API
+
+		/// <summary>Returns the hardware configuration detected for the current machine.</summary>
+		public SystemConfiguration GetSystemConfiguration() => _systemConfiguration;
+
+		/// <summary>Returns all saved hardware configurations (current and historical).</summary>
+		public List<SystemConfiguration> GetConfigurations() => _allConfigurations;
+
+		/// <summary>
+		/// Reloads configurations from disk after an external restore, then matches the current machine.
+		/// </summary>
+		public void ReloadFromDisk()
+		{
+			_allConfigurations = new List<SystemConfiguration>();
+			if (!string.IsNullOrEmpty(_configurationsPath) && File.Exists(_configurationsPath))
 			{
-				if (!Serialization.TryFromJsonFile(configurationsPath, out List<SystemConfiguration> saved))
+				if (!Serialization.TryFromJsonFile(_configurationsPath, out List<SystemConfiguration> saved))
 				{
-					Logger.Warn($"Failed to load configurations from: {configurationsPath}");
+					Logger.Warn($"Failed to load configurations from: {_configurationsPath}");
 				}
 				else
 				{
@@ -127,17 +145,11 @@ namespace CommonPluginsShared.SystemInfo
 				existing.CurrentVerticalResolution = _systemConfiguration.CurrentVerticalResolution;
 			}
 
-			// Always persist so resolution is kept current.
-			FileSystem.WriteStringToFileSafe(configurationsPath, Serialization.ToJson(_allConfigurations));
+			if (!string.IsNullOrEmpty(_configurationsPath))
+			{
+				FileSystem.WriteStringToFileSafe(_configurationsPath, Serialization.ToJson(_allConfigurations));
+			}
 		}
-
-		#region Public API
-
-		/// <summary>Returns the hardware configuration detected for the current machine.</summary>
-		public SystemConfiguration GetSystemConfiguration() => _systemConfiguration;
-
-		/// <summary>Returns all saved hardware configurations (current and historical).</summary>
-		public List<SystemConfiguration> GetConfigurations() => _allConfigurations;
 
 		/// <summary>
 		/// Returns the zero-based index of the current configuration in <see cref="GetConfigurations"/>,

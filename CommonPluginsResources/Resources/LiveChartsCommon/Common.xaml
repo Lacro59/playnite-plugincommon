@@ -1,15 +1,18 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <!--
+        Chart tooltip chrome shared by all plugins that embed playnite-plugincommon.
+        Brush defaults follow Playnite popup / text theme colors (DynamicResource) so
+        light and dark themes stay readable. Themes may still override these CommonToolTip*
+        brush keys directly. Corner / thickness / padding stay tooltip-specific metrics.
+    -->
     <CornerRadius x:Key="CommonToolTipCornerRadius">4</CornerRadius>
     <Thickness x:Key="CommonToolTipBorderThickness">2</Thickness>
     <Thickness x:Key="CommonToolTipPadding">10, 10</Thickness>
 
-    <Color x:Key="CommonToolTipBackground">#E4555555</Color>
-    <Color x:Key="CommonToolTipBorder">#555555</Color>
-    <Color x:Key="CommonToolTipWhiteColor">#FFFFFFFF</Color>
-
-    <SolidColorBrush x:Key="CommonToolTipBackgroundBrush" Color="{DynamicResource CommonToolTipBackground}" />
-    <SolidColorBrush x:Key="CommonToolTipBorderBrush" Color="{DynamicResource CommonToolTipBorder}" />
-    <SolidColorBrush x:Key="CommonToolTipForeground" Color="{DynamicResource CommonToolTipWhiteColor}" />
+    <SolidColorBrush x:Key="CommonToolTipBackgroundBrush" Color="{DynamicResource PopupBackgroundColor}" />
+    <SolidColorBrush x:Key="CommonToolTipBorderBrush" Color="{DynamicResource PopupBorderColor}" />
+    <SolidColorBrush x:Key="CommonToolTipForeground" Color="{DynamicResource TextColor}" />
 
 </ResourceDictionary>

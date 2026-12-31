@@ -10,10 +10,10 @@ Many Lacro59 plugins iterate the Playnite game library for refresh, tagging, bul
 
 Two common strategies:
 
-| Strategy | Use when |
-| -------- | -------- |
-| **Fixed policy** | Plugin support is fixed (specific store clients only). Values are enforced in code and usually not exposed in the settings UI. |
-| **User-configurable** | End users should choose sources or emulated games. Bind filter properties in the settings view. |
+| Strategy              | Use when                                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Fixed policy**      | Plugin support is fixed (specific store clients only). Values are enforced in code and usually not exposed in the settings UI. |
+| **User-configurable** | End users should choose sources or emulated games. Bind filter properties in the settings view.                                |
 
 This document focuses on the **fixed policy** pattern used by [CheckDlc](https://github.com/Lacro59/playnite-checkdlc-plugin) and [SystemChecker](https://github.com/Lacro59/playnite-systemchecker-plugin), and on the shared API every plugin author should use.
 
@@ -21,12 +21,12 @@ This document focuses on the **fixed policy** pattern used by [CheckDlc](https:/
 
 Filter options live on `PluginSettings` / `IPluginSettings`:
 
-| Property | Type | Role |
-| -------- | ---- | ---- |
-| `IncludeEmulatedGames` | `bool` | When `false`, games with a Play Action tied to an emulator are excluded. |
-| `LibrarySourceFilterMode` | `SourceFilterMode` | `All`, `Whitelist`, or `Blacklist`. |
-| `EnabledSources` | `List<string>` | Source names included when mode is `Whitelist`. |
-| `ExcludedSources` | `List<string>` | Source names excluded when mode is `Blacklist`. |
+| Property                  | Type               | Role                                                                     |
+| ------------------------- | ------------------ | ------------------------------------------------------------------------ |
+| `IncludeEmulatedGames`    | `bool`             | When `false`, games with a Play Action tied to an emulator are excluded. |
+| `LibrarySourceFilterMode` | `SourceFilterMode` | `All`, `Whitelist`, or `Blacklist`.                                      |
+| `EnabledSources`          | `List<string>`     | Source names included when mode is `Whitelist`.                          |
+| `ExcludedSources`         | `List<string>`     | Source names excluded when mode is `Blacklist`.                          |
 
 Source names are compared against `PlayniteTools.GetSourceName(game)` using case-insensitive partial matching (`SourceNamesMatch`).
 
@@ -34,16 +34,16 @@ Default values in `PluginSettings` allow the entire library (`IncludeEmulatedGam
 
 ## Core API (`PlayniteTools`)
 
-| Method | Purpose |
-| ------ | ------- |
-| `GetLibraryFilterExclusionReason(game, settings)` | Returns `null` if included, otherwise `"hidden"`, `"emulated"`, `"source"`, etc. |
-| `ShouldIncludeLibraryGame(game, settings)` | Convenience wrapper — `true` when exclusion reason is `null`. |
-| `FilterLibraryGames(games, settings)` | Filters a collection; logs a batch summary when games are removed. |
-| `IsSourceEnabledForLibrary(game, settings)` | Source-only check (respects whitelist/blacklist mode). |
-| `GetSourceName(game)` | Normalized source label used for matching. |
-| `FormatSourceFilterForLog(settings)` | Short filter description for diagnostic logs. |
-| `LogLibraryFilterExclusion(context, game, reason)` | Single-game exclusion log. |
-| `LogLibraryFilterSummary(...)` | Batch exclusion log. |
+| Method                                             | Purpose                                                                          |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `GetLibraryFilterExclusionReason(game, settings)`  | Returns `null` if included, otherwise `"hidden"`, `"emulated"`, `"source"`, etc. |
+| `ShouldIncludeLibraryGame(game, settings)`         | Convenience wrapper — `true` when exclusion reason is `null`.                    |
+| `FilterLibraryGames(games, settings)`              | Filters a collection; logs a batch summary when games are removed.               |
+| `IsSourceEnabledForLibrary(game, settings)`        | Source-only check (respects whitelist/blacklist mode).                           |
+| `GetSourceName(game)`                              | Normalized source label used for matching.                                       |
+| `FormatSourceFilterForLog(settings)`               | Short filter description for diagnostic logs.                                    |
+| `LogLibraryFilterExclusion(context, game, reason)` | Single-game exclusion log.                                                       |
+| `LogLibraryFilterSummary(...)`                     | Batch exclusion log.                                                             |
 
 All diagnostic logs use the `[LibraryFilter]` prefix. Enable plugin debug logging in Playnite to see them in `extensions.log`.
 
@@ -51,16 +51,16 @@ All diagnostic logs use the `[LibraryFilter]` prefix. Enable plugin debug loggin
 
 When `PluginDatabase.PluginSettings` (also exposed as `FilterSettings`) holds active filter values, these paths are already filtered:
 
-| Entry point | Location | Mechanism |
-| ----------- | -------- | --------- |
-| Bulk download dialog | `OptionsDownloadData` | `FilterLibraryGames` before closing the dialog |
-| Tag all games | `PluginDatabaseObject.AddTagAllGames` | `FilterLibraryGames` |
-| Tag selection | `AddTagSelectData` → `OptionsDownloadData` | Same pipeline |
-| Refresh installed | `RefreshInstalled` | `FilterLibraryGames` |
-| Refresh recent | `RefreshRecent` | `FilterLibraryGames` |
-| Games with no data / old data | `GetGamesWithNoData`, `GetGamesOldData` | `FilterLibraryGames` |
-| Single-game refresh (base) | `PluginDatabaseObject.RefreshNoLoader` | `GetLibraryFilterExclusionReason` at entry |
-| Theme controls | `PluginUserControlExtend.UpdateDataAsync` | `ShouldIncludeLibraryGame` → collapsed; skipped when `AlwaysShow` (e.g. PluginButton on Hidden) |
+| Entry point                   | Location                                   | Mechanism                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bulk download dialog          | `OptionsDownloadData`                      | `FilterLibraryGames` before closing the dialog                                                                                                              |
+| Tag all games                 | `PluginDatabaseObject.AddTagAllGames`      | `FilterLibraryGames`                                                                                                                                        |
+| Tag selection                 | `AddTagSelectData` → `OptionsDownloadData` | Same pipeline                                                                                                                                               |
+| Refresh installed             | `RefreshInstalled`                         | `FilterLibraryGames`                                                                                                                                        |
+| Refresh recent                | `RefreshRecent`                            | `FilterLibraryGames`                                                                                                                                        |
+| Games with no data / old data | `GetGamesWithNoData`, `GetGamesOldData`    | `FilterLibraryGames`                                                                                                                                        |
+| Single-game refresh (base)    | `PluginDatabaseObject.RefreshNoLoader`     | `GetLibraryFilterExclusionReason` at entry                                                                                                                  |
+| Theme controls                | `PluginUserControlExtend.UpdateDataAsync`  | `ShouldIncludeLibraryGame` → collapsed; skipped when `AlwaysShow` (any reason) or when `reason=hidden` (data controls still follow `MustDisplay` / HasData) |
 
 No extra code is required for these paths **after** settings are configured.
 
@@ -117,13 +117,13 @@ Do **not** expose whitelist controls in the UI unless the plugin is designed for
 
 Audit code that reads from `PlayniteApi.Database.Games` or refreshes games outside `PluginDatabaseObject`. Typical bypass points:
 
-| Bypass | Typical fix |
-| ------ | ----------- |
-| `OnLibraryUpdated` (auto-import) | `FilterLibraryGames` before `PluginDatabase.Refresh` |
-| Custom game context menus | `ShouldIncludeLibraryGame` before building menu items |
-| Override of `RefreshNoLoader` | Call `GetLibraryFilterExclusionReason` before store/API work |
-| Override of `GetWeb` / `SetThemesResources` / `AppendPluginTag` | Same guard at method entry |
-| Custom views listing cached data | Filter with `ShouldIncludeLibraryGame` on the parent game |
+| Bypass                                                          | Typical fix                                                  |
+| --------------------------------------------------------------- | ------------------------------------------------------------ |
+| `OnLibraryUpdated` (auto-import)                                | `FilterLibraryGames` before `PluginDatabase.Refresh`         |
+| Custom game context menus                                       | `ShouldIncludeLibraryGame` before building menu items        |
+| Override of `RefreshNoLoader`                                   | Call `GetLibraryFilterExclusionReason` before store/API work |
+| Override of `GetWeb` / `SetThemesResources` / `AppendPluginTag` | Same guard at method entry                                   |
+| Custom views listing cached data                                | Filter with `ShouldIncludeLibraryGame` on the parent game    |
 
 ### Step 4 — Preserve manual-entry exceptions (optional)
 
@@ -217,17 +217,17 @@ When adding whitelist entries for a new store:
 
 These paths intentionally ignore the library filter:
 
-| Path | Reason |
-| ---- | ------ |
-| `ExtractToCsv` | Exports existing plugin database entries regardless of current filter |
-| `RemoveTagAllGames` | Global tag cleanup across the Playnite library |
+| Path                | Reason                                                                |
+| ------------------- | --------------------------------------------------------------------- |
+| `ExtractToCsv`      | Exports existing plugin database entries regardless of current filter |
+| `RemoveTagAllGames` | Global tag cleanup across the Playnite library                        |
 
 ## Reference implementations
 
-| Plugin | Settings | Notable guards |
-| ------ | -------- | -------------- |
-| [CheckDlc](https://github.com/Lacro59/playnite-checkdlc-plugin) | `CheckDlcSettings.ApplyFixedLibraryFilterPolicy` | `OnLibraryUpdated`, `CheckDlcMenus`, `CheckDlcDatabase`, `CheckDlcFreeView` |
-| [SystemChecker](https://github.com/Lacro59/playnite-systemchecker-plugin) | `SystemCheckerSettings.ApplyFixedLibraryFilterPolicy` | Same fixed-policy pattern |
+| Plugin                                                                    | Settings                                              | Notable guards                                                              |
+| ------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------- |
+| [CheckDlc](https://github.com/Lacro59/playnite-checkdlc-plugin)           | `CheckDlcSettings.ApplyFixedLibraryFilterPolicy`      | `OnLibraryUpdated`, `CheckDlcMenus`, `CheckDlcDatabase`, `CheckDlcFreeView` |
+| [SystemChecker](https://github.com/Lacro59/playnite-systemchecker-plugin) | `SystemCheckerSettings.ApplyFixedLibraryFilterPolicy` | Same fixed-policy pattern                                                   |
 
 For the shared implementation, see:
 

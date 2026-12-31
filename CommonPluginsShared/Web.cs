@@ -1060,13 +1060,17 @@ namespace CommonPluginsShared
                                                 "function isCf() { " +
                                                     "var text = (document.body ? document.body.innerText : '') + (document.documentElement ? document.documentElement.innerText : ''); " +
                                                     "var title = document.title || ''; " +
-                                                    "var hasCfTitle = title.includes('Just a moment...') || title.includes('Cloudflare'); " +
+                                                    "var href = (location && location.href) ? location.href : ''; " +
+                                                    "var html = document.documentElement ? (document.documentElement.innerHTML || '') : ''; " +
+                                                    "var hasCfTitle = title.includes('Just a moment...') || title.includes('Cloudflare') || title.includes('Client Challenge'); " +
+                                                    "var hasFsChallenge = href.indexOf('/_fs-ch-') >= 0 || html.indexOf('/_fs-ch-') >= 0 || html.indexOf('Client Challenge') >= 0; " +
                                                     "var hasCfText = text.includes('Verifying you are human') || " +
                                                     "text.includes('needs to review the security of your connection') || " +
                                                     "text.includes('Performance & security by Cloudflare') || " +
-                                                    "text.includes('Ray ID:'); " +
-                                                    "var hasCfSelectors = !!document.querySelector('#cf-challenge-running, .cf-browser-verification, #challenge-form'); " +
-                                                    "return hasCfTitle || (hasCfText && hasCfSelectors) || (hasCfText && title.length < 10); " +
+                                                    "text.includes('Ray ID:') || " +
+                                                    "text.includes('JavaScript is disabled in your browser'); " +
+                                                    "var hasCfSelectors = !!document.querySelector('#cf-challenge-running, .cf-browser-verification, #challenge-form, #loading-error'); " +
+                                                    "return hasCfTitle || hasFsChallenge || (hasCfText && hasCfSelectors) || (hasCfText && title.length < 10); " +
                                                 "} " +
                                                 "if (isCf()) return { ready: false, cf: true }; " +
                                                 "var isComplete = document.readyState === 'complete' || document.readyState === 'interactive'; " +
